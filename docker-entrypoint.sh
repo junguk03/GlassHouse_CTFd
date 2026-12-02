@@ -28,6 +28,13 @@ fi
 # Initialize database
 flask db upgrade
 
+# GlassHouse: 처음 켤 때 한 번만 대회 설정(glasshouse/glasshouse-ctfd.zip)을 불러옵니다.
+# 이미 설정된 DB 면 건너뛰므로, 다시 켜도 관리자 화면에서 고친 내용과 대회 기록은 그대로입니다.
+if [ "$(python manage.py get_config setup 2>/dev/null | tail -n 1)" = "None" ]; then
+    echo "GlassHouse 대회 설정을 불러옵니다"
+    python manage.py import_ctf glasshouse/glasshouse-ctfd.zip
+fi
+
 # Start CTFd
 echo "Starting CTFd"
 exec gunicorn 'CTFd:create_app()' \

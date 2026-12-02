@@ -94,6 +94,7 @@ CTFd/themes/*
 !CTFd/themes/core/
 !CTFd/themes/core-deprecated/
 
-# GlassHouse: 우리 테마와 참가자에게 줄 문제 zip 은 올립니다
+# GlassHouse: 우리 테마와 대회 설정 zip 은 올리고, 관리자 비밀번호 파일은 올리지 않습니다
 !CTFd/themes/glasshouse
-!ctf/files/*.zip
+!glasshouse/glasshouse-ctfd.zip
+.admin-password

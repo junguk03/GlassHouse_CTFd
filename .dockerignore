@@ -19,8 +19,6 @@ CTFd/uploads/**/*
 .venv*
 venv*
 
-# GlassHouse: 문제 서버와 CTFd 업로드용 파일은 CTFd 이미지에 넣지 않습니다
+# GlassHouse: 문제 서버와 관리자 비밀번호 파일은 CTFd 이미지에 넣지 않습니다
 challenges
-ctf
-.ctf
-pages
+.admin-password

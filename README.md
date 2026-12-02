@@ -1,7 +1,7 @@
 # GlassHouse CTF
 
 2026 글래스하우스 크리스마스 CTF 대회 서버입니다. CTFd 코드에 우리 테마, 대회 설정, 문제를 얹었습니다.
-문제와 설정은 CTFd 공식 도구 ctfcli 로 파일에서 올리고, 파일을 고치면 다시 반영합니다.
+`docker compose up` 한 번이면 테마, 공지, 대회 시간, 문제, 플래그, 점수, 첨부가 모두 들어간 상태로 켜집니다.
 
 | 항목 | 내용 |
 |---|---|
@@ -11,71 +11,53 @@
 
 ## 구성
 
-| 경로 | 내용 | 반영 |
-|---|---|---|
-| `CTFd/themes/glasshouse/` | 우리 테마. 눈 내리는 배경, 글꼴, 로고, 카운트다운 | 파일을 고치면 바로 |
-| `.ctf/config` | 대회 설정 (이름, 시간, 팀 인원, 공개 범위, 테마) | `ctf instance config push` |
-| `pages/index.html` | 메인 공지 | `ctf pages sync` |
-| `ctf/<문제>.yml` | 문제 설명, 분류, 점수, 플래그, 첨부 | `ctf challenge sync` |
-| `ctf/files/` | 참가자에게 주는 문제 zip | `ctf challenge sync` |
-| `challenges/` | 문제 서버 10개. `.env`, 서명 키, `vault/` 까지 들어 있습니다 | `docker compose` |
-| 나머지 | CTFd 원본 ([README.CTFd.md](README.CTFd.md)) | |
+| 경로 | 내용 |
+|---|---|
+| `glasshouse/glasshouse-ctfd.zip` | 대회 설정 전체. CTFd 관리자 화면의 Export 파일입니다 (대회 이름, 시간, 팀 인원, 공개 범위, 메인 공지, 문제 10개, 플래그, 점수, 첨부 zip, 관리자 계정) |
+| `docker-entrypoint.sh` | CTFd 를 처음 켤 때 위 zip 을 불러오는 부분만 더했습니다 |
+| `CTFd/themes/glasshouse/` | 우리 테마. 눈 내리는 배경, 글꼴, 로고, 카운트다운 |
+| `challenges/` | 문제 서버 10개. `.env`, 서명 키, `vault/` 까지 들어 있습니다 |
+| 나머지 | CTFd 원본 ([README.CTFd.md](README.CTFd.md)) |
 
-`ctf/` 와 `challenges/` 에는 플래그가 들어 있습니다.
-CTFd 에 올리는 파일(`ctf/`)을 문제 서버 폴더 밖에 둔 이유가 있습니다. 문제 이미지에 플래그가 든 파일이 들어가면 경로 조작이나 명령 실행으로 읽힐 수 있기 때문입니다.
+`glasshouse-ctfd.zip` 과 `challenges/` 에는 플래그가 들어 있습니다.
 
 ---
 
-## 1. CTFd 처음 세팅
-
-### 1) 켜기
+## 1. CTFd 켜기
 
 ```sh
 docker compose up -d --build
 ```
 
-`http://<서버>:8000` 에 들어가면 처음 설정 화면이 나옵니다. CTF 이름, 모드, 시간 같은 값은 아무렇게나 넣어도 됩니다. 3) 에서 파일 값으로 덮어씁니다.
-관리자 계정만 기억해 둡니다.
+`http://<서버>:8000` 에 들어가면 바로 대회 화면이 나옵니다. 처음 설정 화면은 나오지 않습니다.
 
-### 2) 토큰 만들기
-
-관리자로 로그인 → 오른쪽 위 Settings → Access Tokens → Generate. 나온 토큰을 복사합니다.
-
-### 3) 설정, 공지, 문제 올리기
-
-레포 맨 위 폴더에서 실행합니다. 처음 한 번 `pip install ctfcli` 가 필요합니다.
-
-```sh
-export CTFCLI_URL=http://<서버>:8000
-export CTFCLI_ACCESS_TOKEN=<토큰>
-
-ctf instance config push     # 대회 설정 (.ctf/config)
-ctf pages sync               # 메인 공지 (pages/index.html)
-ctf challenge install        # 문제 10개 (ctf/*.yml)
-```
-
-이제 테마, 공지, 시간, 문제, 플래그, 점수, 첨부가 모두 들어간 상태입니다.
-
-- 공지는 `push` 가 아니라 `sync` 입니다. 처음 설정 화면이 `index` 페이지를 이미 만들어 두기 때문입니다.
-- 토큰은 파일에 적지 않고 환경변수로만 넘깁니다. `.ctf/config` 의 `url` 은 환경변수가 없을 때 쓰는 기본값입니다.
+- 처음 켤 때 `.data` 가 비어 있으면 `glasshouse-ctfd.zip` 을 불러온 뒤 CTFd 가 뜹니다. 로그에 `GlassHouse 대회 설정을 불러옵니다` 가 찍힙니다.
+- 이미 설정된 상태(`.data` 가 있음)에서는 불러오지 않습니다. 재시작해도 관리자 화면에서 고친 내용, 가입한 팀, 제출, 점수가 그대로입니다.
+- 관리자 계정(`admin`)의 비밀번호는 레포에 적지 않고 따로 전달합니다. 처음 로그인하면 Settings 에서 비밀번호를 바꿉니다. 레포가 공개라 zip 안의 비밀번호 해시도 공개되어 있기 때문입니다.
 
 ---
 
 ## 2. 고치는 방법
 
-파일을 고치고, 커밋하고, 해당 명령을 실행합니다.
+### 대회 전, 운영 중 모두: 관리자 화면에서 고칩니다
 
-| 고칠 것 | 파일 | 명령 |
-|---|---|---|
-| 대회 시간, 팀 인원 등 | `.ctf/config` 의 `[instance]` | `ctf instance config push` |
-| 메인 공지 | `pages/index.html` | `ctf pages sync` |
-| 문제 설명, 점수, 플래그 | `ctf/<문제>.yml` | `ctf challenge sync` (한 문제만: `ctf challenge sync ctf/ticket.yml`) |
-| 문제 zip | `ctf/files/chal-<포트>.zip` 교체 | `ctf challenge sync` |
-| 화면 디자인 | `CTFd/themes/glasshouse/templates/glasshouse/` | 없음 (CTFd 가 이 폴더를 직접 읽음) |
+| 고칠 것 | 위치 |
+|---|---|
+| 대회 시간 | Admin → Config → Start and End Time |
+| 팀 인원, 공개 범위 | Admin → Config → Accounts, Visibility |
+| 메인 공지 | Admin → Pages → index |
+| 문제 설명, 점수, 플래그, 첨부 | Admin → Challenges → 문제 선택 |
+| 화면 디자인 | `CTFd/themes/glasshouse/templates/glasshouse/` 파일 (CTFd 가 이 폴더를 직접 읽어 바로 반영) |
 
-- 관리자 화면에서 고친 내용은 다음 `sync` 때 파일 값으로 돌아갑니다. 위 항목은 파일에서만 고칩니다.
-- 대회 중에 `sync` 해도 가입한 팀, 제출, 점수는 그대로입니다. 문제는 이름으로 찾아 고칩니다.
-- `start`, `end` 는 유닉스 시간입니다. 바꿀 때는 `date -j -f "%Y-%m-%d %H:%M" "2026-12-21 14:00" +%s` (macOS) 로 구합니다.
+관리자 화면에서 고친 내용은 `.data` 에 저장되어 재시작해도 남습니다.
+
+### 고친 설정을 레포에도 남기려면
+
+1. 테스트로 만든 계정, 팀, 제출을 지웁니다 (4장 참고).
+2. Admin → Config → Backup → Export 로 zip 을 받습니다.
+3. `glasshouse/glasshouse-ctfd.zip` 을 그 파일로 바꾸고 커밋합니다.
+
+새 zip 은 `.data` 를 지우고 켤 때(4장) 들어갑니다. 이미 켜져 있는 서버에는 영향이 없습니다.
 
 ---
 
@@ -119,7 +101,7 @@ TEAM_PORT=8402 docker compose -p ticket-team2 up -d
 
 - 팀별 포트는 서버 사정에 맞게 정합니다. 각 팀에는 자기 팀 포트만 알려 줍니다.
 - 이 4문제의 설명에는 "우리 팀 주소는 당일 운영진이 알려 드립니다" 라고만 적어 두었습니다.
-- 공용 6문제의 설명은 "이 사이트와 같은 주소에서 포트만 바꾸면 됩니다" 입니다. 문제 서버가 CTFd 와 다른 서버라면 `ctf/<문제>.yml` 의 `접속` 줄을 고치고 sync 합니다.
+- 공용 6문제의 설명은 "이 사이트와 같은 주소에서 포트만 바꾸면 됩니다" 입니다. 문제 서버가 CTFd 와 다른 서버라면 Admin → Challenges 에서 문제 설명의 `접속` 줄을 고칩니다.
 
 ---
 
@@ -128,10 +110,10 @@ TEAM_PORT=8402 docker compose -p ticket-team2 up -d
 | 상황 | 방법 |
 |---|---|
 | 테스트 흔적만 지우기 (설정, 문제는 유지) | Admin → Config → Reset 에서 Submissions 만 체크. 테스트 계정과 팀은 Admin → Users, Teams 에서 지움 |
-| CTFd 를 완전히 처음부터 | `docker compose down` → `rm -rf .data` → 1장을 다시 (설정, 공지, 문제는 명령 세 줄로 다시 올라감) |
+| CTFd 를 레포의 zip 상태로 | `docker compose down` → `rm -rf .data` → `docker compose up -d`. 관리자 화면에서 고친 내용도 모두 사라지고 zip 상태로 돌아갑니다 |
 | 문제 서버 | `docker compose restart` (데이터가 메모리에만 있어 처음 상태가 됨) |
 
-Reset 에서 Accounts 를 체크하면 관리자까지 지워지고 처음 설정 화면으로 돌아갑니다.
+Reset 에서 Accounts 를 체크하면 관리자까지 지워지고 처음 설정 화면으로 돌아갑니다. 그때는 위의 `.data` 지우기로 되돌립니다.
 
 ---
 
@@ -172,7 +154,7 @@ Reset 에서 Accounts 를 체크하면 관리자까지 지워지고 처음 설�
 
 - 각 문제의 `.env`: 없이 켜면 플래그가 `GlassHouse{dummy_flag_not_set}` 로 바뀌어 아무도 못 맞힙니다.
 - ticket 의 `keys/ticket_key.json` 과 `vault/`: 파일 권한이 644 여야 합니다. 컨테이너가 읽을 수 있어야 풀립니다.
-- 플래그를 바꿀 때는 문제의 `.env`(ticket 은 `vault/`)와 `ctf/<문제>.yml` 을 함께 바꿉니다.
+- 플래그를 바꿀 때는 문제의 `.env`(ticket 은 `vault/`)와 Admin → Challenges 의 Flags 를 함께 바꿉니다.
 
 ### 대회가 끝나면
 

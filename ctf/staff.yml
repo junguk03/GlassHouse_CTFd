@@ -1,0 +1,26 @@
+name: staff
+author: 종성
+category: Easy
+value: 100
+type: standard
+state: visible
+description: |
+  신청 마감을 앞두고 파티 운영 사무국이 로그인 화면을 급하게 새로 만들었습니다.
+  이제 신청자와 운영진이 같은 화면에서 로그인합니다.
+
+  운영진 포털 첫 화면에는 명단 열람 확인 코드가 걸려 있다고 합니다.
+  운영진 비밀번호는 사무국 밖으로 나간 적이 한 번도 없습니다.
+
+  회원가입으로 신청자 계정을 만들 수 있습니다.
+
+  ---
+
+  접속: `http://<서버 주소>:8007` (이 사이트와 같은 주소에서 포트만 8007로 바꾸면 됩니다)
+
+  플래그 형식: `GlassHouse{...}`
+
+  첨부한 zip 은 이 문제 서버의 소스 코드입니다.
+flags:
+- GlassHouse{l0g1n_qu3ry_1nj3ct3d}
+files:
+- files/chal-8007.zip

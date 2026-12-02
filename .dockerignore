@@ -1,0 +1,26 @@
+CTFd/logs/*.log
+CTFd/static/uploads
+CTFd/uploads
+CTFd/*.db
+CTFd/uploads/**/*
+.ctfd_secret_key
+.flaskenv
+.data
+.git
+.codecov.yml
+.dockerignore
+.github
+.gitignore
+.prettierignore
+.travis.yml
+**/node_modules
+**/*.pyc
+**/__pycache__
+.venv*
+venv*
+
+# GlassHouse: 문제 서버와 CTFd 업로드용 파일은 CTFd 이미지에 넣지 않습니다
+challenges
+ctf
+.ctf
+pages

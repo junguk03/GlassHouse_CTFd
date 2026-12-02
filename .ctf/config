@@ -1,0 +1,37 @@
+# ctfcli 설정. 주소와 토큰은 환경변수 CTFCLI_URL, CTFCLI_ACCESS_TOKEN 으로 넘깁니다.
+[config]
+url = http://localhost:8000
+access_token =
+
+# 대회 설정. 고친 뒤 ctf instance config push
+# start, end 는 유닉스 시간입니다.
+#   start 1797829200 = 2026-12-21 14:00 (KST)
+#   end   1797840000 = 2026-12-21 17:00 (KST)
+[instance]
+ctf_name = GlassHouse
+ctf_description = Write-Up GlassHouse CTF
+user_mode = teams
+team_size = 2
+start = 1797829200
+end = 1797840000
+challenge_visibility = private
+account_visibility = public
+score_visibility = public
+registration_visibility = public
+social_shares = false
+verify_emails = false
+view_after_ctf = 0
+ctf_theme = glasshouse
+
+# CTFd 에 올릴 문제. ctf challenge install / sync
+[challenges]
+ctf/records.yml =
+ctf/portal.yml =
+ctf/staff.yml =
+ctf/gift.yml =
+ctf/party-desk.yml =
+ctf/review.yml =
+ctf/mirror.yml =
+ctf/deadline.yml =
+ctf/ticket.yml =
+ctf/santa.yml =

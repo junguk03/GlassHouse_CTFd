@@ -1,0 +1,157 @@
+<!-- ============================================================
+  03_snow.html  —  넣는 곳: Admin → Config → Theme → Theme Footer
+  배경 뒤로 조용히 내리는 눈. 클릭·입력은 전부 통과됨.
+  - '움직임 줄이기' 설정한 사용자에겐 동작하지 않음
+  - 다른 탭으로 가면 멈춤 (노트북 배터리 절약)
+============================================================= -->
+<script>
+(function ghSnow() {
+  // Header 칸에 넣었거나 body가 아직 없을 때를 대비: 문서가 다 읽힌 뒤 실행
+  if (!document.body) {
+    document.addEventListener("DOMContentLoaded", ghSnow);
+    return;
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (document.getElementById("gh-snow")) return;
+
+  var canvas = document.createElement("canvas");
+  canvas.id = "gh-snow";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText =
+    "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;";
+  document.body.prepend(canvas);
+
+  var ctx = canvas.getContext("2d");
+  var flakes = [];
+  var width = 0, height = 0, dpr = 1, running = true, rgb = "255,255,255";
+
+  function readColor() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--gh-snow").trim();
+    if (v) rgb = v;
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var target = Math.min(110, Math.round((width * height) / 14000));
+    while (flakes.length < target) flakes.push(makeFlake(true));
+    flakes.length = target;
+  }
+
+  function makeFlake(anywhere) {
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -6,
+      r: 0.8 + Math.random() * 2.2,
+      speed: 0.25 + Math.random() * 0.7,
+      drift: Math.random() * Math.PI * 2,
+      alpha: 0.35 + Math.random() * 0.45
+    };
+  }
+
+  function tick() {
+    if (!running) return;
+    ctx.clearRect(0, 0, width, height);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.drift += 0.01;
+      f.y += f.speed;
+      f.x += Math.sin(f.drift) * 0.3;
+      if (f.y > height + 6) { flakes[i] = makeFlake(false); continue; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(" + rgb + "," + f.alpha + ")";
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(tick);
+  });
+  window.addEventListener("resize", resize);
+
+  // 다크/라이트 전환 시 눈 색도 따라가도록
+  new MutationObserver(readColor).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-bs-theme"]
+  });
+
+  readColor();
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+
+
+<!-- ============================================================
+  05_countdown.html  —  넣는 곳: Admin → Config → Theme → Theme Footer (03_snow 아래)
+  CTFd 의 시작·종료 시간(Config → Start and End Time)을 읽어 남은 시간을 보여 줌.
+  - 첫 화면: id="gh-countdown" 칸에 표시
+  - 문제 화면: 시작 전 안내 아래에 크게 표시, 시작 시각이 되면 자동 새로고침
+============================================================= -->
+<style>
+  .gh-countdown-big {
+    text-align: center;
+    font-family: var(--gh-font-display);
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 700;
+    color: var(--gh-glow);
+    margin: 8px 0 24px;
+    font-variant-numeric: tabular-nums;
+  }
+  #gh-countdown { font-variant-numeric: tabular-nums; }
+</style>
+<script>
+(function ghCountdown() {
+  if (!document.body) {
+    document.addEventListener("DOMContentLoaded", ghCountdown);
+    return;
+  }
+  var init = window.init || {};
+  var start = parseInt(init.start, 10) || 0;
+  var end = parseInt(init.end, 10) || 0;
+  if (!start && !end) return;
+
+  var targets = [];
+  var home = document.getElementById("gh-countdown");
+  if (home) targets.push(home);
+
+  var onBoard = /\/challenges\/?$/.test(location.pathname);
+  var waiting = start && Date.now() / 1000 < start;
+  if (onBoard && waiting) {
+    var notice = document.querySelector("main .alert-danger");
+    if (notice) {
+      var big = document.createElement("div");
+      big.className = "gh-countdown-big";
+      big.setAttribute("aria-live", "polite");
+      notice.parentNode.insertBefore(big, notice.nextSibling);
+      targets.push(big);
+    }
+  }
+  if (!targets.length) return;
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmt(sec) {
+    sec = Math.floor(sec);
+    var d = Math.floor(sec / 86400); sec %= 86400;
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (d ? d + "일 " : "") + pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+  function tick() {
+    var now = Date.now() / 1000, text;
+    if (start && now < start) text = "시작까지 " + fmt(start - now);
+    else if (end && now < end) text = "진행 중 · 종료까지 " + fmt(end - now);
+    else text = "종료";
+    for (var i = 0; i < targets.length; i++) targets[i].textContent = text;
+    if (onBoard && waiting && now >= start) { waiting = false; location.reload(); }
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>

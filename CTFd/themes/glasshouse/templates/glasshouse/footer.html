@@ -108,6 +108,7 @@
     font-variant-numeric: tabular-nums;
   }
   #gh-countdown { font-variant-numeric: tabular-nums; }
+  .gh-forbidden-note { opacity: .75; font-size: 1.05rem; margin-top: 4px; }
 </style>
 <script>
 (function ghCountdown() {
@@ -131,7 +132,7 @@
 
   // 문제 화면: 안내 문구 아래에 큰 카운트다운
   var onBoard = /\/challenges\/?$/.test(location.pathname);
-  if (onBoard && loadedPhase !== "after") {
+  if (onBoard && loadedPhase !== "after" && !document.getElementById("gh-forbidden")) {
     var anchor = document.querySelector("main .alert-danger") || document.querySelector("main .jumbotron, main h1");
     if (anchor) {
       var big = document.createElement("div");
@@ -147,10 +148,19 @@
   if (forbidden && loadedPhase !== "during") {
     var title = document.getElementById("gh-forbidden-title");
     var sub = document.getElementById("gh-forbidden-sub");
+    var hr = forbidden.querySelector("hr");
+    if (hr) hr.style.display = "none";
     if (loadedPhase === "before") {
       title.textContent = "대회 시작 전입니다";
       sub.className = "gh-countdown-big";
       targets.push(sub);
+      var d = new Date(start * 1000);
+      var days = ["일", "월", "화", "수", "목", "금", "토"];
+      var note = document.createElement("p");
+      note.className = "gh-forbidden-note";
+      note.textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + days[d.getDay()] + ") " +
+        pad(d.getHours()) + ":" + pad(d.getMinutes()) + "에 시작합니다. 시간이 되면 문제 화면으로 바로 넘어갑니다.";
+      sub.parentNode.insertBefore(note, sub.nextSibling);
     } else {
       title.textContent = "대회가 끝났습니다";
       sub.textContent = "수고하셨습니다!";

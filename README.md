@@ -14,6 +14,7 @@ docker compose up -d --build
 - 다시 켜도(`docker compose restart`) 고친 설정과 가입한 팀, 점수는 그대로입니다.
 - 처음 상태로 돌리려면 `docker compose down` → `rm -rf .data` → `docker compose up -d` 입니다.
 - 관리자는 시작 전에도 문제가 보입니다(미리 확인용, CTFd 기본 동작). 참가자에게는 시작 전까지 남은 시간만 보입니다.
+- 80번의 nginx 는 `http://<도메인>` 처럼 포트 없이 들어오게 해 주는 앞단 서버입니다. 없어도 `:8000` 으로 동작하니, 서버에 이미 쓰는 프록시가 있으면 `docker-compose.yml` 에서 nginx 를 빼도 됩니다.
 
 ## 문제 서버 켜기
 
@@ -57,6 +58,6 @@ TEAM_PORT=8402 docker compose -p ticket-team2 up -d
 
 - 서버 방화벽에서 문제 컨테이너의 바깥 통신을 막을 수 있으면 막아 주세요.
 - 메모리는 7팀 기준 약 1GB 씁니다. RAM 4GB 면 충분합니다.
-- 각 문제의 `.env` 는 지우지 마세요. 플래그가 들어 있습니다.
+- `challenges/<문제>/.env` (ticket 은 `keys/`, `vault/` 까지)는 문제 서버가 플래그를 읽는 파일입니다. 이 레포에 들어 있으니 지우거나 옮기지 마세요. 없으면 플래그가 더미 값으로 바뀝니다. 참가자에게 주는 zip 에는 빠져 있습니다.
 
 CTFd 원본 설명은 [README.CTFd.md](README.CTFd.md) 에 있습니다.

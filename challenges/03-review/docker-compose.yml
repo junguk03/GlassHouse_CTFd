@@ -1,6 +1,7 @@
 services:
   web:
     build: .
+    network_mode: bridge
     ports:
       - "${PORT:-8004}:8004"
     env_file: .env

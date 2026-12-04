@@ -1,6 +1,7 @@
 services:
   web:
     build: .
+    network_mode: bridge
     ports:
       - "${TEAM_PORT:-8010}:8010"
     env_file: .env

@@ -1,6 +1,7 @@
 services:
   web:
     build: .
+    network_mode: bridge
     image: glasshouse-party-desk
     ports:
       - "${TEAM_PORT:-8003}:8003"

@@ -9,6 +9,7 @@
 services:
   web:
     build: .
+    network_mode: bridge
     ports:
       - "${TEAM_PORT:-8006}:8006"
     # 같은 폴더의 .env 를 통째로 컨테이너에 넘깁니다.

@@ -10,11 +10,7 @@ docker compose up -d --build
 
 `http://<서버>:8000` 에 들어가면 바로 대회 화면입니다. 대회 시간, 팀 인원(2명), 공지, 문제, 플래그, 점수가 모두 설정되어 있습니다.
 
-- 관리자 계정은 `admin` 입니다. 비밀번호는 따로 전달합니다. 처음 로그인하면 비밀번호를 바꿔 주세요.
-- 다시 켜도(`docker compose restart`) 고친 설정과 가입한 팀, 점수는 그대로입니다.
-- 처음 상태로 돌리려면 `docker compose down` → `rm -rf .data` → `docker compose up -d` 입니다.
-- 관리자는 시작 전에도 문제가 보입니다(미리 확인용, CTFd 기본 동작). 참가자에게는 시작 전까지 남은 시간만 보입니다.
-- 80번의 nginx 는 `http://<도메인>` 처럼 포트 없이 들어오게 해 주는 앞단 서버입니다. 없어도 `:8000` 으로 동작하니, 서버에 이미 쓰는 프록시가 있으면 `docker-compose.yml` 에서 nginx 를 빼도 됩니다.
+처음 상태로 돌리려면 `docker compose down` → `rm -rf .data` → `docker compose up -d` 입니다.
 
 ## 문제 서버 켜기
 
@@ -31,21 +27,22 @@ docker compose up -d --build
 | ticket | `challenges/06-ticket` | 팀마다 정함 (기본 8009) | 팀별 |
 | santa | `challenges/06-santa` | 팀마다 정함 (기본 8010) | 팀별 |
 
-공용은 하나만 띄워 모든 팀이 같이 씁니다.
+표의 포트는 예시입니다. 공용은 하나만 띄워 모든 팀이 같이 쓰고, 팀별은 한 팀이 망가뜨리면 다른 팀이 못 푸는 문제라 팀 수만큼 띄웁니다.
 
 ```sh
+# 공용: 표의 포트로 켜기
 cd challenges/02-records && docker compose up -d --build
-```
 
-팀별은 한 팀이 망가뜨리면 다른 팀이 못 푸는 문제라, 팀 수만큼 띄웁니다. `TEAM_PORT` 에 포트, `-p` 에 팀 이름을 줍니다.
+# 공용: 다른 포트로 켜기 (PORT 에 원하는 포트)
+PORT=9001 docker compose up -d --build
 
-```sh
+# 팀별: TEAM_PORT 에 포트, -p 에 팀 이름 (이름이 다르면 데이터도 따로)
 cd challenges/06-ticket
 TEAM_PORT=8401 docker compose -p ticket-team1 up -d --build
 TEAM_PORT=8402 docker compose -p ticket-team2 up -d
 ```
 
-팀별 포트는 정해서 각 팀에 알려 주시면 됩니다. 문제가 이상하면 그 문제만 재시작합니다. 공용은 `docker compose restart`, 팀별은 `docker compose -p ticket-team1 restart` 입니다.
+문제가 이상하면 그 문제만 재시작합니다. 공용은 `docker compose restart`, 팀별은 `docker compose -p ticket-team1 restart` 입니다.
 
 ## 보안 설정
 

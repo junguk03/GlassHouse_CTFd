@@ -13,22 +13,38 @@ docker compose up -d --build
 - 관리자 계정은 `admin` 입니다. 비밀번호는 따로 전달합니다. 처음 로그인하면 비밀번호를 바꿔 주세요.
 - 다시 켜도(`docker compose restart`) 고친 설정과 가입한 팀, 점수는 그대로입니다.
 - 처음 상태로 돌리려면 `docker compose down` → `rm -rf .data` → `docker compose up -d` 입니다.
+- 관리자는 시작 전에도 문제가 보입니다(미리 확인용, CTFd 기본 동작). 참가자에게는 시작 전까지 남은 시간만 보입니다.
 
 ## 문제 서버 켜기
 
-`challenges/<문제 폴더>` 에서 켭니다.
+| 문제 | 폴더 | 포트 | 방식 |
+|---|---|---|---|
+| records | `challenges/02-records` | 8001 | 공용 |
+| portal | `challenges/02-portal` | 8002 | 공용 |
+| review | `challenges/03-review` | 8004 | 공용 |
+| deadline | `challenges/05-deadline` | 8005 | 공용 |
+| staff | `challenges/05-staff` | 8007 | 공용 |
+| gift | `challenges/05-gift` | 8008 | 공용 |
+| party-desk | `challenges/03-party-desk` | 팀마다 정함 (기본 8003) | 팀별 |
+| mirror | `challenges/04-mirror` | 팀마다 정함 (기본 8006) | 팀별 |
+| ticket | `challenges/06-ticket` | 팀마다 정함 (기본 8009) | 팀별 |
+| santa | `challenges/06-santa` | 팀마다 정함 (기본 8010) | 팀별 |
+
+공용은 하나만 띄워 모든 팀이 같이 씁니다.
 
 ```sh
-# 모든 팀이 함께 쓰는 6문제: records, portal, review, deadline, staff, gift
 cd challenges/02-records && docker compose up -d --build
+```
 
-# 팀마다 따로 띄우는 4문제: party-desk, mirror, ticket, santa
+팀별은 한 팀이 망가뜨리면 다른 팀이 못 푸는 문제라, 팀 수만큼 띄웁니다. `TEAM_PORT` 에 포트, `-p` 에 팀 이름을 줍니다.
+
+```sh
 cd challenges/06-ticket
 TEAM_PORT=8401 docker compose -p ticket-team1 up -d --build
 TEAM_PORT=8402 docker compose -p ticket-team2 up -d
 ```
 
-팀별 포트는 정해서 각 팀에 알려 주시면 됩니다. 문제가 이상하면 그 문제만 `docker compose restart` 합니다.
+팀별 포트는 정해서 각 팀에 알려 주시면 됩니다. 문제가 이상하면 그 문제만 재시작합니다. 공용은 `docker compose restart`, 팀별은 `docker compose -p ticket-team1 restart` 입니다.
 
 ## 보안 설정
 

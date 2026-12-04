@@ -37,8 +37,10 @@
       <div x-show="loaded">
         <template x-for="(category, idx) in getCategories()" :key="idx">
           <div class="pt-5">
-            <div class="category-header mb-3">
+            <div class="category-header gh-cat mb-2">
               <h3 x-text="category"></h3>
+              <small x-text="(() => { const cs = getChallenges(category); const v = [...new Set(cs.map((c) => c.value))]; return (v.length === 1 ? v[0] + '점 · ' : '') + cs.length + '문제'; })()"></small>
+              <hr>
             </div>
 
             <div class="category-challenges d-flex flex-column">
@@ -54,10 +56,12 @@
                         :value="c.id" @click="loadChallenge(c.id)"
                     >
 
-                      <div class="challenge-inner my-3">
-                        <p x-text="c.name"></p>
-                        <span x-text="c.value"></span>
-                      </div>
+                      <span class="gh-solved-mark" x-show="c.solved_by_me">✓ 해결</span>
+                      <span class="gh-chal-name" x-text="c.name"></span>
+                      <span class="gh-chal-row">
+                        <span class="gh-chal-pts" x-text="c.value"></span>
+                        <span class="gh-chal-solves" x-text="c.solves == null ? '' : (c.solves > 0 ? c.solves + '팀 해결' : '아직 없음')"></span>
+                      </span>
                     </button>
                   </div>
                 </template>

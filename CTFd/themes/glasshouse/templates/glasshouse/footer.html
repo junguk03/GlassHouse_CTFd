@@ -93,20 +93,11 @@
   05_countdown.html
   CTFd 의 시작·종료 시간(Config → Start and End Time)을 읽어 남은 시간을 보여 줌.
   - 첫 화면: id="gh-countdown" 칸에 표시
-  - 문제 화면: 시작 전에는 "시작까지", 대회 중에는 "종료까지"를 크게 표시
+  - 문제 화면: 목록 위 한 줄에 남은 시간, 진행 막대, 대회 시간
   - 403 화면(시작 전, 종료 후): 금지됨 대신 남은 시간 또는 "수고하셨습니다"
   - 시작·종료 시각이 되면 자동으로 새로고침
 ============================================================= -->
 <style>
-  .gh-countdown-big {
-    text-align: center;
-    font-family: var(--gh-font-display);
-    font-size: clamp(1.6rem, 5vw, 2.6rem);
-    font-weight: 700;
-    color: var(--gh-glow);
-    margin: 8px 0 24px;
-    font-variant-numeric: tabular-nums;
-  }
   #gh-countdown { font-variant-numeric: tabular-nums; }
   .gh-forbidden-note { opacity: .75; font-size: 1.05rem; margin-top: 4px; }
 </style>
@@ -130,17 +121,26 @@
   var home = document.getElementById("gh-countdown");
   if (home) targets.push(home);
 
-  // 문제 화면: 안내 문구 아래에 큰 카운트다운
+  // 문제 화면: 문제 목록 위에 남은 시간 줄 (남은 시간 · 진행 막대 · 대회 시간)
   var onBoard = /\/challenges\/?$/.test(location.pathname);
-  if (onBoard && loadedPhase !== "after" && !document.getElementById("gh-forbidden")) {
-    var anchor = document.querySelector("main .alert-danger") || document.querySelector("main .jumbotron, main h1");
-    if (anchor) {
-      var big = document.createElement("div");
-      big.className = "gh-countdown-big";
-      big.setAttribute("aria-live", "polite");
-      anchor.parentNode.insertBefore(big, anchor.nextSibling);
-      targets.push(big);
+  var days = ["일", "월", "화", "수", "목", "금", "토"];
+  function when(t) {
+    var d = new Date(t * 1000);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + days[d.getDay()] + ") " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  var bar = null;
+  var board = document.querySelector('[x-data="ChallengeBoard"]');
+  if (onBoard && board && !document.getElementById("gh-forbidden")) {
+    var clock = document.createElement("div");
+    clock.className = "gh-clock";
+    clock.innerHTML = '<b aria-live="polite"></b><div class="gh-track" aria-hidden="true"><div></div></div><span></span>';
+    if (start && end) {
+      var endAt = new Date(end * 1000);
+      clock.querySelector("span").textContent = when(start) + " ~ " + pad(endAt.getHours()) + ":" + pad(endAt.getMinutes());
     }
+    board.parentNode.insertBefore(clock, board);
+    targets.push(clock.querySelector("b"));
+    bar = clock.querySelector(".gh-track div");
   }
 
   // 403 화면: 시작 전이나 종료 후라서 막힌 경우에만 문구를 바꿈
@@ -148,18 +148,13 @@
   if (forbidden && loadedPhase !== "during") {
     var title = document.getElementById("gh-forbidden-title");
     var sub = document.getElementById("gh-forbidden-sub");
-    var hr = forbidden.querySelector("hr");
-    if (hr) hr.style.display = "none";
+    forbidden.classList.add("gh-wait");
     if (loadedPhase === "before") {
       title.textContent = "대회 시작 전입니다";
-      sub.className = "gh-countdown-big";
       targets.push(sub);
-      var d = new Date(start * 1000);
-      var days = ["일", "월", "화", "수", "목", "금", "토"];
       var note = document.createElement("p");
       note.className = "gh-forbidden-note";
-      note.textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + days[d.getDay()] + ") " +
-        pad(d.getHours()) + ":" + pad(d.getMinutes()) + "에 시작합니다. 시간이 되면 문제 화면으로 바로 넘어갑니다.";
+      note.textContent = when(start) + "에 시작합니다. 시간이 되면 문제 화면으로 바로 넘어갑니다.";
       sub.parentNode.insertBefore(note, sub.nextSibling);
     } else {
       title.textContent = "대회가 끝났습니다";
@@ -182,6 +177,7 @@
     else if (end && now < end) text = "종료까지 " + fmt(end - now);
     else text = DONE;
     for (var i = 0; i < targets.length; i++) targets[i].textContent = text;
+    if (bar && start && end) bar.style.width = Math.max(0, Math.min(100, (now - start) / (end - start) * 100)) + "%";
 
     // 시작·종료 시각을 넘기면 한 번만 새로고침 (서버 시간과 맞도록 2초 뒤)
     if (!reloading && (onBoard || forbidden) && phase(now) !== loadedPhase) {
